@@ -1,0 +1,71 @@
+# ThirdSpace 配置示例
+# 复制此文件为 config.yaml 并按需修改
+
+# Context 主题配置
+context:
+  # 预设核心主题（可按需修改/删除/新增）
+  core_topics:
+    personal:
+      name: "个人信息"
+      description: "个人身份、联系方式等相关信息"
+      keywords: ["个人资料", "联系方式", "地址", "身份证", "姓名", "电话"]
+
+    writing:
+      name: "写作爱好"
+      description: "写作相关的内容和想法"
+      keywords: ["文章", "写作", "灵感", "读书笔记", "随笔", "创作"]
+
+    tasks:
+      name: "任务管理"
+      description: "任务和日程安排"
+      keywords: ["待办", "任务", "TODO", "截止日期", "计划", "安排"]
+
+    preferences:
+      name: "个人偏好"
+      description: "个人喜好和设置"
+      keywords: ["喜欢", "偏好", "设置", "习惯", "推荐", "收藏"]
+
+    reflection:
+      name: "日记反思"
+      description: "每日情绪记录、反思和自我觉察"
+      keywords: ["情绪", "反思", "心情", "感受", "日记", "期许", "事件"]
+
+    product:
+      name: "产品思考"
+      description: "产品经理相关工作、思考和笔记"
+      keywords: ["产品经理", "产品感", "商业模式", "用户观察", "增长", "UI", "UX"]
+
+    work:
+      name: "工作记录"
+      description: "工作日志、日报、周报、复盘、经验"
+      keywords: ["工作日记", "工作日志", "日报", "周报", "复盘", "团队管理"]
+
+    reading:
+      name: "阅读学习"
+      description: "读书笔记、待读清单、知识整理"
+      keywords: ["阅读", "读书笔记", "知识体系", "思维模型"]
+
+    ideas:
+      name: "灵感想法"
+      description: "灵光一闪、创意点子"
+      keywords: ["灵光一闪", "想法", "创意", "金句"]
+
+    ai:
+      name: "AI 相关"
+      description: "AI 产品、技术、思考"
+      keywords: ["AI", "大模型", "ChatGPT", "Claude", "prompt", "人工智能"]
+
+  # 用户自定义主题（新内容会自动创建 topic，也可手动预定义）
+  custom_topics: {}
+    # my_project:
+    #   name: "我的项目"
+    #   description: "项目相关记录"
+    #   keywords: ["项目", "开发"]
+
+# 同步配置
+# data 目录独立于工程目录，便于单独管理和备份
+sync:
+  # 原始数据保存目录（相对路径基于工程根目录，也支持绝对路径）
+  raw_dir: "../vault/flux"
+  # Context 输出目录
+  context_dir: "../vault/space"
