@@ -1,0 +1,39 @@
+id: autopilot
+name: 自动驾驶
+description: "Session 感知、文件放置决策、行动进度验证"
+icon: "🧭"
+category: automation
+tools:
+  - name: session_briefing
+    description: Aggregate profile, todos, roadmap, worklog into today's briefing
+    params: []
+  - name: vault_place
+    description: Determine precise vault path and frontmatter for a content type
+    params:
+      - name: content_type
+        type: string
+        required: true
+      - name: product
+        type: string
+        required: false
+      - name: title
+        type: string
+        required: false
+  - name: verify_actions
+    description: Audit action progress across todos, roadmap, and worklog
+    params:
+      - name: days_back
+        type: int
+        required: false
+        default: 7
+prompts:
+  - name: guidance
+    path: prompts/guidance.md
+triggers:
+  - "今天做什么"
+  - "文件放哪"
+  - "进度检查"
+  - "行动验证"
+dependencies:
+  - actions
+  - worklog

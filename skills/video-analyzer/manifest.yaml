@@ -1,0 +1,44 @@
+id: video-analyzer
+name: 视频分析
+description: "ffmpeg 截取视频关键帧，AI 分析制作手法和内容结构"
+icon: "🎬"
+category: creation
+tools:
+  - name: analyze_video
+    description: Extract keyframes and metadata from video using ffmpeg
+    params:
+      - name: video_path
+        type: string
+        required: true
+      - name: interval
+        type: int
+        required: false
+      - name: max_frames
+        type: int
+        required: false
+        default: 30
+      - name: output_dir
+        type: string
+        required: false
+  - name: save_video_analysis
+    description: Save AI-generated video analysis report to vault
+    params:
+      - name: video_path
+        type: string
+        required: true
+      - name: analysis
+        type: string
+        required: true
+      - name: topic
+        type: string
+        required: false
+        default: creation
+prompts:
+  - name: video-analysis-guidance
+    path: prompts/video-analysis-guidance.md
+triggers:
+  - "视频分析"
+  - "截帧"
+  - "拆解视频"
+  - "制作手法"
+dependencies: []

@@ -1,0 +1,50 @@
+id: feishu
+name: 飞书集成
+description: "飞书文档读取、消息推送、早晚简报、任务创建（lark-cli）"
+icon: "📮"
+category: automation
+tools:
+  - name: feishu_read_doc
+    description: Read Feishu document or Wiki content
+    params:
+      - name: doc_url
+        type: string
+        required: true
+  - name: send_lark_message
+    description: Send a message to yourself via Feishu (supports Markdown)
+    params:
+      - name: content
+        type: string
+        required: true
+      - name: msg_type
+        type: string
+        required: false
+        default: markdown
+  - name: push_daily_briefing
+    description: Push morning briefing to Feishu with todos, habits, and focus
+    params: []
+  - name: push_evening_reminder
+    description: Push evening journal reminder to Feishu
+    params: []
+  - name: create_lark_task
+    description: Create a Feishu task with optional due date
+    params:
+      - name: title
+        type: string
+        required: true
+      - name: due_date
+        type: string
+        required: false
+      - name: notes
+        type: string
+        required: false
+prompts:
+  - name: guidance
+    path: prompts/guidance.md
+triggers:
+  - "飞书"
+  - "推送"
+  - "早间简报"
+  - "晚间提醒"
+  - "飞书任务"
+dependencies: []

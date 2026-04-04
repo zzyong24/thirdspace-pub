@@ -1,0 +1,82 @@
+id: ship-learn-next
+name: 迭代实践
+description: "Ship/Learn/Next 迭代学习法，把知识转化为可执行的实践计划"
+icon: "🎯"
+category: knowledge
+tools:
+  - name: create_ship_plan
+    description: Read knowledge materials and generate an iterative practice plan
+    params:
+      - name: topic
+        type: string
+        required: true
+      - name: focus
+        type: string
+        required: false
+      - name: duration_weeks
+        type: int
+        required: false
+        default: 4
+  - name: save_ship_plan
+    description: Save AI-generated Ship-Learn-Next plan
+    params:
+      - name: plan_name
+        type: string
+        required: true
+      - name: source_topic
+        type: string
+        required: true
+      - name: learning_goal
+        type: string
+        required: true
+      - name: expected_outcomes
+        type: list
+        required: true
+      - name: weeks
+        type: list
+        required: true
+      - name: duration_weeks
+        type: int
+        required: false
+        default: 4
+  - name: track_iteration
+    description: Record weekly iteration results (ship/learn/next)
+    params:
+      - name: plan_id
+        type: string
+        required: true
+      - name: week
+        type: int
+        required: true
+      - name: ship_result
+        type: string
+        required: true
+      - name: learn_reflection
+        type: string
+        required: true
+      - name: next_adjustment
+        type: string
+        required: false
+  - name: list_ship_plans
+    description: List all Ship-Learn-Next plans
+    params: []
+  - name: export_plan_to_ppt
+    description: Export a plan as PowerPoint presentation
+    params:
+      - name: plan_id
+        type: string
+        required: true
+      - name: style
+        type: string
+        required: false
+        default: snoopy
+prompts:
+  - name: plan-generation-guidance
+    path: prompts/plan-generation-guidance.md
+triggers:
+  - "实践计划"
+  - "学习计划"
+  - "迭代学习"
+  - "知识转化"
+  - "学以致用"
+dependencies: []

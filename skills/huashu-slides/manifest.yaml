@@ -1,0 +1,21 @@
+id: huashu-slides
+name: AI 演示文稿
+description: "AI 演示文稿全流程：内容结构化 → 设计选型 → AI 插画/HTML 构建 → PPTX 导出，17 种视觉风格"
+icon: "🎨"
+category: creation
+tools: []
+prompts:
+  - name: slides-workflow
+    path: SKILL.md
+triggers:
+  - 做PPT
+  - 制作幻灯片
+  - 演示文稿
+  - Keynote
+  - slides
+  - 课件
+  - 汇报材料
+  - 路演
+  - PPT
+  - 幻灯片
+dependencies: []

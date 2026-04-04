@@ -16,7 +16,19 @@ WEEKDAY_MAP = {
 }
 
 # 日志模板
-WORKLOG_TEMPLATE = """# {date_str} {weekday}
+WORKLOG_TEMPLATE = """---
+title: "{date_str} {weekday} 工作日志"
+type: "worklog"
+topic: "work"
+created: "{created_time}"
+modified: "{created_time}"
+tags: ["worklog", "work"]
+origin: "crafted"
+source: "mcp"
+status: "active"
+---
+
+# {date_str} {weekday}
 
 ## 今日工作内容
 
@@ -24,7 +36,7 @@ WORKLOG_TEMPLATE = """# {date_str} {weekday}
 
 ## 重点记录（可直接粘贴）
 
-- 
+-
 
 ## 问题 & 解决方案
 
@@ -32,7 +44,7 @@ WORKLOG_TEMPLATE = """# {date_str} {weekday}
 
 ## 参考 / 链接
 
-- 
+-
 
 ## 明日计划
 
@@ -122,9 +134,11 @@ class WorklogManager:
         self._update_previous_log_index()
 
         # 生成日志
+        created_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         log_content = WORKLOG_TEMPLATE.format(
             date_str=date_str,
             weekday=weekday,
+            created_time=created_time,
             initial_content=content or "（简要描述今天完成的主要工作）",
         )
         filepath.write_text(log_content, encoding="utf-8")

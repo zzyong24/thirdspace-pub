@@ -69,3 +69,45 @@ sync:
   raw_dir: "../vault/flux"
   # Context 输出目录
   context_dir: "../vault/space"
+
+# 外部工具配置
+# 路径支持相对路径（基于 thirdspace 工程根目录）和绝对路径
+# 空字符串 = 未配置 = 对应功能不可用（优雅降级，不会报错）
+tools:
+  # mkd2pic — Markdown 转精美图片工具
+  mkd2pic_root: "../mkd2pic"
+
+  # my-artifacts — Markdown 转教学动画短视频
+  # 输出：script.md + 动画HTML + narration.mp3 + subtitles.srt + douyin.mp4 + xiaohongshu.mp4
+  artifacts_root: ""
+  # artifacts_root: "/Users/you/workbase/my-artifacts"  # 填入本机路径
+
+  # NoteClear — 视频转结构化 Markdown 笔记
+  # 需要先启动 NoteClear 服务：cd NoteClear && python run一键启动.sh
+  noteclear_url: ""
+  # noteclear_url: "http://localhost:8000"
+
+  # ffmpeg 路径（一般系统自带，无需修改）
+  ffmpeg_path: "ffmpeg"
+
+  # lark-cli — 飞书命令行工具（消息推送、任务创建、日历等）
+  # 安装：npm install -g @nicepkg/lark-cli
+  # 认证：lark-cli config init --app-id "your_app_id" --app-secret-stdin --brand feishu
+  lark_cli_path: "lark-cli"
+  # lark_cli_path: "/Users/you/.nvm/versions/node/v21.7.3/bin/lark-cli"
+  lark_user_id: ""  # 飞书用户 open_id，用于消息推送
+
+  # last30days-skill — 多源并行互联网趋势研究引擎
+  # 源码：https://github.com/last30days/last30days-skill
+  last30days_root: ""
+  # last30days_root: "/Users/you/workbase/github/last30days-skill"
+
+# 多机器配置示例：
+# 在 config.local.yaml 中覆盖本机特有的路径：
+#
+# tools:
+#   artifacts_root: "/Users/zyongzhu/workbase/my-artifacts"
+#   noteclear_url: "http://localhost:8000"
+#   lark_cli_path: "/Users/zyongzhu/.nvm/versions/node/v21.7.3/bin/lark-cli"
+#   lark_user_id: "ou_xxxx"
+#   last30days_root: "/Users/zyongzhu/workbase/github/last30days-skill"

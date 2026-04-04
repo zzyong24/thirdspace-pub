@@ -1,0 +1,20 @@
+id: ai-context
+name: AI 上下文
+description: "自动刷新知识库 AI 上下文索引（profile/vault-map/scenes）"
+icon: "🤖"
+category: infrastructure
+tools:
+  - name: update_ai_context
+    description: Refresh AI context index files (profile, vault-map, scenes)
+    params:
+      - name: section
+        type: string
+        required: false
+        default: all
+prompts:
+  - name: guidance
+    path: prompts/guidance.md
+triggers:
+  - "更新索引"
+  - "刷新上下文"
+dependencies: []

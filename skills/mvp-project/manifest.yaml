@@ -1,0 +1,33 @@
+id: mvp-project
+name: MVP 项目文档
+description: "扫描本地项目目录，生成结构化 MVP 项目文档"
+icon: "📦"
+category: knowledge
+tools:
+  - name: generate_project_doc
+    description: Scan project directory and return raw data for AI to generate docs
+    params:
+      - name: project_path
+        type: string
+        required: true
+  - name: save_project_doc
+    description: Save AI-generated project documentation to vault
+    params:
+      - name: project_name
+        type: string
+        required: true
+      - name: project_path
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+prompts:
+  - name: project-doc-guidance
+    path: prompts/project-doc-guidance.md
+triggers:
+  - "项目文档"
+  - "MVP 文档"
+  - "项目分析"
+  - "项目概览"
+dependencies: []

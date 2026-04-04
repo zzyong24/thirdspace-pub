@@ -12,11 +12,75 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+
+# ─── Frontmatter 验证 ─────────────────────────────────────────
+
+# vault-writing-spec.md 定义的 7 个必填字段 + origin/source
+REQUIRED_FRONTMATTER_FIELDS = [
+    "title", "created", "modified", "topic", "type", "status", "tags",
+]
+
+
+def _sanitize_tag(tag: str) -> str:
+    """Obsidian 不支持含空格的 tag，统一替换为连字符."""
+    return tag.strip().replace(" ", "-")
+
+
+def validate_frontmatter(frontmatter: dict[str, Any], filepath: str = "") -> dict[str, Any]:
+    """确保所有必填字段存在，缺失则填充默认值.
+
+    在写入 .md 文件前调用，防止产生不完整的 frontmatter。
+    不会因缺失字段而阻止写入，但会记录 warning 以便排查。
+
+    Args:
+        frontmatter: 要验证的 frontmatter 字典
+        filepath: 文件路径（用于日志）
+
+    Returns:
+        补全后的 frontmatter 字典
+    """
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    defaults: dict[str, Any] = {
+        "created": now,
+        "modified": now,
+        "status": "active",
+        "tags": [],
+        "origin": "crafted",
+        "source": "manual",
+        "type": "note",
+        "topic": "uncategorized",
+    }
+
+    missing: list[str] = []
+    for f in REQUIRED_FRONTMATTER_FIELDS:
+        val = frontmatter.get(f)
+        if val is None or val == "" or val == []:
+            if f in defaults:
+                frontmatter[f] = defaults[f]
+                missing.append(f)
+            else:
+                missing.append(f)
+
+    if missing:
+        logger.warning(
+            "Frontmatter 缺失字段已自动补全: %s (file: %s)",
+            ", ".join(missing),
+            filepath or "unknown",
+        )
+
+    # Sanitize tags: 空格 → 连字符
+    if isinstance(frontmatter.get("tags"), list):
+        frontmatter["tags"] = [_sanitize_tag(t) for t in frontmatter["tags"]]
+
+    return frontmatter
 
 
 # ─── Item 数据模型 ───────────────────────────────────────────
@@ -55,8 +119,8 @@ class Item:
         tag_set = set([self.topic, self.origin] + self.tags)
         if item_type:
             tag_set.add(item_type)
-        all_tags = list(tag_set)
-        tags_str = ", ".join(f'"{t}"' for t in all_tags if t)
+        all_tags = [_sanitize_tag(t) for t in tag_set if t]
+        tags_str = ", ".join(f'"{t}"' for t in all_tags)
 
         lines = [
             "---",
@@ -396,6 +460,25 @@ class ItemManager:
         # 修复 Markdown 表格格式问题（分隔行多余管道符等）
         item.content = self._fix_markdown_tables(item.content)
 
+        # 验证 frontmatter 完整性（写入前拦截缺失字段）
+        fm_dict = {
+            "title": item.title,
+            "type": item.item_type or "note",
+            "topic": item.topic,
+            "created": item.created,
+            "modified": item.modified,
+            "tags": item.tags,
+            "origin": item.origin,
+            "source": item.source,
+            "status": item.status,
+        }
+        validated = validate_frontmatter(fm_dict, str(filepath))
+        # 回写被补全的字段到 item
+        if not item.item_type:
+            item.item_type = validated.get("type", "note")
+        if not item.topic:
+            item.topic = validated.get("topic", "uncategorized")
+
         # 构建完整内容
         full_content = f"{item.to_frontmatter()}\n\n{item.content}"
         filepath.write_text(full_content, encoding="utf-8")
@@ -432,9 +515,26 @@ class ItemManager:
                 fp.write_text(full_content, encoding="utf-8")
                 return fp
 
-        # 没有 frontmatter 的文件直接覆盖
+        # 没有 frontmatter 的文件 — 补充默认 frontmatter 再写入
         new_content = self._fix_markdown_tables(new_content)
-        fp.write_text(new_content, encoding="utf-8")
+        # 从路径推断 topic 和 origin
+        rel = fp.relative_to(self.space_dir) if str(fp).startswith(str(self.space_dir)) else None
+        inferred_origin = rel.parts[0] if rel and len(rel.parts) >= 2 else "crafted"
+        inferred_topic = rel.parts[1] if rel and len(rel.parts) >= 2 else "uncategorized"
+        fm_dict = validate_frontmatter(
+            {"title": fp.stem, "topic": inferred_topic, "origin": inferred_origin},
+            str(fp),
+        )
+        fm_lines = ["---"]
+        for k, v in fm_dict.items():
+            if isinstance(v, list):
+                v_str = ", ".join(f'"{i}"' for i in v)
+                fm_lines.append(f"{k}: [{v_str}]")
+            else:
+                fm_lines.append(f'{k}: "{v}"')
+        fm_lines.append("---")
+        full_content = "\n".join(fm_lines) + "\n\n" + new_content
+        fp.write_text(full_content, encoding="utf-8")
         return fp
 
     def append_to_item(self, filepath: str | Path, content: str) -> Path:
@@ -456,6 +556,7 @@ class ItemManager:
         item_type: str | None = None,
         origin: str | None = None,
         limit: int = 50,
+        include_archived: bool = False,
     ) -> list[dict[str, Any]]:
         """列出符合条件的 Items（返回摘要信息列表）."""
         results = []
@@ -477,6 +578,8 @@ class ItemManager:
                     continue
                 for md_file in sorted(d.rglob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True):
                     meta = self._parse_frontmatter(md_file)
+                    if not include_archived and meta.get("status") == "archived":
+                        continue
                     if item_type and meta.get("type") != item_type:
                         continue
                     meta["file_path"] = str(md_file)
@@ -504,6 +607,7 @@ class ItemManager:
         item_type: str | None = None,
         days: int | None = None,
         limit: int = 20,
+        include_archived: bool = False,
     ) -> list[dict[str, Any]]:
         """全文搜索 Items."""
         results = []
@@ -532,6 +636,8 @@ class ItemManager:
                             continue
 
                         meta = self._parse_frontmatter(md_file)
+                        if not include_archived and meta.get("status") == "archived":
+                            continue
                         if item_type and meta.get("type") != item_type:
                             continue
 
@@ -563,6 +669,7 @@ class ItemManager:
         topic: str | None = None,
         item_type: str | None = None,
         limit: int = 30,
+        include_archived: bool = False,
     ) -> list[dict[str, Any]]:
         """获取最近 N 天的内容."""
         cutoff = datetime.now() - timedelta(days=days)
@@ -585,6 +692,8 @@ class ItemManager:
                             continue
 
                         meta = self._parse_frontmatter(md_file)
+                        if not include_archived and meta.get("status") == "archived":
+                            continue
                         if item_type and meta.get("type") != item_type:
                             continue
 

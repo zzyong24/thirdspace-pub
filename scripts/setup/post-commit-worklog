@@ -1,0 +1,103 @@
+#!/bin/bash
+# =============================================================================
+# Global Git post-commit hook
+# 每次 git commit 后，自动将提交记录写入 MoonlitClear 工作日志
+#
+# 设计：
+#   - 全局生效（通过 ~/.gitconfig core.hooksPath 配置）
+#   - 直接写文件，不依赖 ThirdSpace MCP 进程（MCP 可能未运行）
+#   - 写入格式与 auto_worklog 工具一致
+#   - 追加到「今日工作内容」章节，不覆盖已有内容
+# =============================================================================
+
+WORKLOG_DIR="/Users/zyongzhu/workbase/github/moon/vault/space/crafted/work/worklog"
+PYTHON="/Users/zyongzhu/workbase/github/moon/thirdspace/.venv/bin/python"
+
+# ── 获取 commit 信息 ──────────────────────────────────────────────────────────
+COMMIT_HASH=$(git rev-parse --short HEAD 2>/dev/null)
+COMMIT_MSG=$(git log -1 --pretty=format:"%s" 2>/dev/null)
+COMMIT_BODY=$(git log -1 --pretty=format:"%b" 2>/dev/null)
+REPO_NAME=$(basename "$(git rev-parse --show-toplevel 2>/dev/null)")
+BRANCH=$(git branch --show-current 2>/dev/null)
+FILES_CHANGED=$(git diff-tree --no-commit-id -r --name-only HEAD 2>/dev/null | head -10 | tr '\n' ',' | sed 's/,$//')
+FILE_COUNT=$(git diff-tree --no-commit-id -r --name-only HEAD 2>/dev/null | wc -l | tr -d ' ')
+TIME_STR=$(date "+%H:%M")
+
+# ── 确定今日 worklog 路径 ──────────────────────────────────────────────────────
+DATE_STR=$(date "+%Y-%m-%d")
+WEEKDAY_NUM=$(date "+%u")
+case "$WEEKDAY_NUM" in
+    1) WEEKDAY="周一" ;; 2) WEEKDAY="周二" ;; 3) WEEKDAY="周三" ;;
+    4) WEEKDAY="周四" ;; 5) WEEKDAY="周五" ;; 6) WEEKDAY="周六" ;;
+    7) WEEKDAY="周日" ;; *) WEEKDAY="周一" ;;
+esac
+YEAR=$(date "+%Y")
+MONTH=$(date "+%m")
+MONTH_DIR="$WORKLOG_DIR/$YEAR/$MONTH"
+FILEPATH="$MONTH_DIR/$DATE_STR-$WEEKDAY.md"
+
+# ── 如果 worklog 不存在，创建模板 ────────────────────────────────────────────
+mkdir -p "$MONTH_DIR"
+if [ ! -f "$FILEPATH" ]; then
+    cat > "$FILEPATH" << TEMPLATE
+# $DATE_STR $WEEKDAY
+
+## 今日工作内容
+
+（自动记录）
+
+## 重点记录（可直接粘贴）
+
+-
+
+## 问题 & 解决方案
+
+
+
+## 参考 / 链接
+
+-
+
+## 明日计划
+
+TEMPLATE
+fi
+
+# ── 构建提交记录行 ────────────────────────────────────────────────────────────
+# 格式：- **[HH:MM]** `repo/branch` commit_hash: commit_message (N files: file1,file2,...)
+if [ -n "$COMMIT_BODY" ]; then
+    ENTRY="- **[$TIME_STR]** \`$REPO_NAME/$BRANCH\` \`$COMMIT_HASH\`: $COMMIT_MSG ($FILE_COUNT 文件: $FILES_CHANGED)
+  > $COMMIT_BODY"
+else
+    ENTRY="- **[$TIME_STR]** \`$REPO_NAME/$BRANCH\` \`$COMMIT_HASH\`: $COMMIT_MSG ($FILE_COUNT 文件: $FILES_CHANGED)"
+fi
+
+# ── 插入到「今日工作内容」章节 ────────────────────────────────────────────────
+# 找到「今日工作内容」下的（自动记录）行，在其后插入；
+# 如果找不到，追加到「重点记录」章节前
+LINE_NUM=$(grep -n "（自动记录）" "$FILEPATH" | head -1 | cut -d: -f1)
+if [ -n "$LINE_NUM" ]; then
+    # 在（自动记录）行后插入
+    sed -i '' "${LINE_NUM}a\\
+${ENTRY}\\
+" "$FILEPATH"
+else
+    # 找「重点记录」章节，在其前插入
+    LINE_NUM=$(grep -n "^## 重点记录" "$FILEPATH" | head -1 | cut -d: -f1)
+    if [ -n "$LINE_NUM" ]; then
+        INSERT_LINE=$((LINE_NUM - 1))
+        sed -i '' "${INSERT_LINE}a\\
+\\
+**Git commits:**\\
+${ENTRY}\\
+" "$FILEPATH"
+    else
+        # 兜底：直接追加到文件末尾
+        echo "" >> "$FILEPATH"
+        echo "**Git commits:**" >> "$FILEPATH"
+        echo "$ENTRY" >> "$FILEPATH"
+    fi
+fi
+
+# ── 静默退出（不阻塞 git commit）────────────────────────────────────────────
+exit 0

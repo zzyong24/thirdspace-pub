@@ -1,0 +1,221 @@
+id: roles
+name: 角色引擎
+description: "6 个 AI 角色：营销/产品/技术/商业/运营/战略参谋，各有专属 Prompt 和知识背景"
+icon: "🎭"
+category: business
+tools:
+  - name: activate_role
+    description: Switch AI role, loading its System Prompt and knowledge background
+    params:
+      - name: role_name
+        type: string
+        required: true
+  - name: list_roles
+    description: List all available roles and their status
+    params: []
+  - name: role_context
+    description: Get role's full context including knowledge, recent output, and todos
+    params:
+      - name: role_name
+        type: string
+        required: true
+  - name: diagnose_hook
+    description: Diagnose content opening hook quality using dbskill methodology
+    params:
+      - name: content
+        type: string
+        required: true
+  - name: generate_role_image
+    description: Generate styled images for marketing content via mkd2pic
+    params:
+      - name: markdown_content
+        type: string
+        required: true
+      - name: export_format
+        type: string
+        required: false
+        default: xhs
+      - name: cover_title
+        type: string
+        required: false
+      - name: cover_subtitle
+        type: string
+        required: false
+      - name: output_dir
+        type: string
+        required: false
+  - name: publish_reminder
+    description: Create a publish reminder in todos.md via Feishu push
+    params:
+      - name: content_path
+        type: string
+        required: true
+      - name: platform
+        type: string
+        required: true
+      - name: scheduled_time
+        type: string
+        required: false
+      - name: notes
+        type: string
+        required: false
+  - name: draft_content
+    description: Generate platform-specific content draft with vault material retrieval
+    params:
+      - name: topic
+        type: string
+        required: true
+      - name: platform
+        type: string
+        required: false
+        default: xiaohongshu
+      - name: style
+        type: string
+        required: false
+        default: "痛点先行"
+  - name: save_draft_content
+    description: Save AI-generated content draft to file
+    params:
+      - name: output_path
+        type: string
+        required: true
+      - name: title
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+      - name: platform
+        type: string
+        required: true
+      - name: tags
+        type: string
+        required: false
+  - name: draft_product_spec
+    description: Collect context and generate product specification document
+    params:
+      - name: product_name
+        type: string
+        required: true
+      - name: feature_description
+        type: string
+        required: false
+  - name: save_product_spec
+    description: Save product specification document
+    params:
+      - name: output_path
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+  - name: gather_user_feedback
+    description: Collect user feedback from tracker and reflections
+    params:
+      - name: product_name
+        type: string
+        required: true
+      - name: days
+        type: int
+        required: false
+        default: 30
+  - name: update_roadmap
+    description: Update product roadmap milestone status
+    params:
+      - name: product_name
+        type: string
+        required: true
+      - name: milestone
+        type: string
+        required: true
+      - name: status
+        type: string
+        required: true
+      - name: notes
+        type: string
+        required: false
+  - name: revenue_report
+    description: Generate revenue report from vault business data
+    params:
+      - name: period
+        type: string
+        required: false
+        default: monthly
+  - name: pricing_analysis
+    description: Collect competitor and pricing data for analysis
+    params:
+      - name: product_name
+        type: string
+        required: true
+  - name: conversion_funnel
+    description: Analyze conversion funnel data for a product
+    params:
+      - name: product_name
+        type: string
+        required: true
+  - name: save_business_doc
+    description: Save business analysis document
+    params:
+      - name: output_path
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+  - name: tech_spec
+    description: Collect context for technical specification document
+    params:
+      - name: feature_name
+        type: string
+        required: true
+      - name: context
+        type: string
+        required: false
+  - name: save_tech_spec
+    description: Save technical specification document
+    params:
+      - name: output_path
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+  - name: user_insights
+    description: Aggregate user operations data from tracker and content queue
+    params:
+      - name: product_name
+        type: string
+        required: false
+      - name: days
+        type: int
+        required: false
+        default: 14
+  - name: community_digest
+    description: Generate community dynamics summary
+    params:
+      - name: days
+        type: int
+        required: false
+        default: 7
+prompts:
+  - name: hook-diagnosis
+    path: prompts/hook-diagnosis.md
+    variables:
+      - content
+triggers:
+  - "角色"
+  - "切换角色"
+  - "营销"
+  - "产品角色"
+  - "商业角色"
+  - "技术角色"
+  - "运营角色"
+  - "发小红书"
+  - "推广内容"
+  - "内容草稿"
+  - "定价分析"
+  - "收入报告"
+dependencies:
+  - mkd2pic
+  - feishu
+  - creation-tracking

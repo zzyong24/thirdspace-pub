@@ -1,0 +1,88 @@
+id: actions
+name: 行动追踪
+description: "Obsidian 待办和习惯追踪（todos.md + habits.md）"
+icon: "✅"
+category: infrastructure
+tools:
+  - name: add_action
+    description: Add a one-time todo to todos.md
+    params:
+      - name: title
+        type: string
+        required: true
+      - name: domain
+        type: string
+        required: false
+        default: practice
+      - name: detail
+        type: string
+        required: false
+      - name: priority
+        type: string
+        required: false
+        default: medium
+      - name: due_date
+        type: string
+        required: false
+      - name: source_type
+        type: string
+        required: false
+        default: manual
+      - name: source_file
+        type: string
+        required: false
+      - name: source_label
+        type: string
+        required: false
+  - name: add_habit
+    description: Add a daily habit to habits.md and daily-template.md
+    params:
+      - name: name
+        type: string
+        required: true
+      - name: emoji
+        type: string
+        required: false
+        default: "🔄"
+      - name: frequency
+        type: string
+        required: false
+        default: "每天"
+      - name: domain
+        type: string
+        required: false
+        default: wellness
+      - name: tag
+        type: string
+        required: false
+  - name: list_actions
+    description: List todos from todos.md with filters
+    params:
+      - name: domain
+        type: string
+        required: false
+      - name: overdue_only
+        type: bool
+        required: false
+        default: false
+      - name: include_done
+        type: bool
+        required: false
+        default: false
+  - name: verify_actions
+    description: Audit action progress across todos, roadmap, and worklog
+    params:
+      - name: days_back
+        type: int
+        required: false
+        default: 7
+prompts:
+  - name: guidance
+    path: prompts/guidance.md
+triggers:
+  - "待办"
+  - "习惯"
+  - "打卡"
+  - "行动追踪"
+  - "进度审计"
+dependencies: []

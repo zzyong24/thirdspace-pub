@@ -2,7 +2,6 @@
 .env
 .env.local
 .env.*.local
-config.yaml
 config.local.yaml
 
 # 日志文件
@@ -25,3 +24,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .venv/
+venv/
+config.yaml
+moonlitclear_tasks_export/
+venv/
+.venv/
+node_modules/

@@ -1,0 +1,60 @@
+id: mkd2pic
+name: Markdown 转图片
+description: "Markdown → 精美社交媒体图片（小红书/朋友圈），Playwright 无头浏览器渲染"
+icon: "🖼️"
+category: creation
+tools:
+  - name: md2img_export
+    description: Render Markdown to PNG, multi-image ZIP, or PDF
+    params:
+      - name: content
+        type: string
+        required: false
+      - name: file_path
+        type: string
+        required: false
+      - name: mode
+        type: string
+        required: false
+      - name: cover_title
+        type: string
+        required: false
+      - name: cover_subtitle
+        type: string
+        required: false
+      - name: export_format
+        type: string
+        required: false
+      - name: output_dir
+        type: string
+        required: false
+  - name: md2img_get_config
+    description: Get current mkd2pic style preset configuration
+    params: []
+  - name: md2img_update_config
+    description: Update mkd2pic style preset configuration (deep merge)
+    params:
+      - name: updates_json
+        type: string
+        required: true
+prompts:
+  - name: guidance
+    path: prompts/guidance.md
+triggers:
+  - "转图片"
+  - "小红书图"
+  - "md2img"
+  - "mkd2pic"
+  - "导出图片"
+  - "样式配置"
+cli:
+  script: ../../scripts/mkd2pic_cli.py
+  usage: |
+    # 导出图片
+    python3 scripts/mkd2pic_cli.py export --file article.md --format xhs
+    python3 scripts/mkd2pic_cli.py export --content "# Title" --format pyq --mode single
+    python3 scripts/mkd2pic_cli.py export --file article.md --cover-title "标题" --cover-subtitle "副标题"
+    # 查看/更新配置
+    python3 scripts/mkd2pic_cli.py config
+    python3 scripts/mkd2pic_cli.py config --set '{"output":{"default_dir":"~/Desktop"}}'
+dependencies: []

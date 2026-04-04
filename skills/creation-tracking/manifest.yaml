@@ -1,0 +1,37 @@
+id: creation-tracking
+name: 创作追踪
+description: "解析媒体平台数据（Excel/粘贴），评估内容健康度，追踪创作指标"
+icon: "📊"
+category: creation
+tools:
+  - name: track_creation
+    description: Parse Excel/raw data from media platforms into tracker file
+    params:
+      - name: raw_data
+        type: string
+        required: false
+      - name: excel_dir
+        type: string
+        required: false
+      - name: recent_days
+        type: int
+        required: false
+        default: 14
+  - name: save_tracker_analysis
+    description: Save AI-generated deep analysis to tracker file
+    params:
+      - name: tracker_file
+        type: string
+        required: true
+      - name: analysis
+        type: string
+        required: true
+prompts:
+  - name: tracker-analysis-guidance
+    path: prompts/tracker-analysis-guidance.md
+triggers:
+  - "数据分析"
+  - "创作追踪"
+  - "媒体数据"
+  - "健康度"
+dependencies: []
