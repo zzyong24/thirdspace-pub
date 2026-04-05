@@ -138,7 +138,6 @@ vault/                        # 数据目录（独立于工程）
 ### 1. 安装
 
 ```bash
-git clone https://github.com/youfangg/ThirdSpace.git
 cd ThirdSpace
 
 python -m venv venv
