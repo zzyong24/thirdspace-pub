@@ -135,68 +135,97 @@ vault/                        # 数据目录（独立于工程）
 
 ## 快速开始
 
-### 1. 安装
+### 一键安装（推荐）
 
 ```bash
-cd ThirdSpace
+git clone https://github.com/zzyong24/thirdspace-pub
+cd thirdspace-pub
+bash install.sh
+```
 
-python -m venv venv
-source venv/bin/activate
+脚本会自动完成：
+
+- ✅ 创建 Python 虚拟环境并安装所有依赖（含 PDF 支持 pymupdf）
+- ✅ 初始化 Vault 目录结构
+- ✅ 生成 `config.yaml`（自动写入 Vault 路径）
+- ✅ 部署 NoteClear 视频转录服务（如检测到 Node 20+ 且提供了目录）
+- ✅ 生成 `mcp-config.json`（直接粘贴到 IDE 即可）
+- ✅ 安装 `.codebuddy/rules/` AI 协作规则
+
+安装完成后按脚本提示，把 `mcp-config.json` 的内容粘贴到 CodeBuddy / Claude Code 的 MCP 配置中即可。
+
+**参数说明**：
+
+```bash
+bash install.sh --vault ~/my-vault      # 指定 Vault 路径，跳过路径询问
+bash install.sh --noteclear ~/NoteClear # 指定 NoteClear 目录
+bash install.sh --skip-noteclear        # 跳过 NoteClear 安装
+```
+
+---
+
+### 手动安装（高级用户）
+
+<details>
+<summary>展开手动安装步骤</summary>
+
+**1. 安装 Python 依赖**
+
+```bash
+cd thirdspace-pub
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e .
+pip install pymupdf   # PDF 支持
 ```
 
-### 2. 初始化 Vault
+**2. 初始化 Vault**
 
 ```bash
-# 在指定目录创建 Vault 结构（不含任何私人数据）
 python3 scripts/init_vault.py ~/my-vault
-
-# 或在当前目录的 vault/ 下创建
-python3 scripts/init_vault.py
 ```
 
-### 3. 配置
+**3. 生成配置**
 
 ```bash
 cp config.example.yaml config.yaml
-# 按需修改 topic 和路径配置
+# 编辑 config.yaml，修改 sync.raw_dir 和 sync.context_dir 为你的 Vault 路径
 ```
 
-### 3. 启动 MCP Server
+**4. 配置 MCP Server**
 
-在 Claude Code / CodeBuddy 配置中添加：
+在 Claude Code / CodeBuddy 的 MCP 配置中添加：
 
 ```json
 {
   "mcpServers": {
     "thirdspace": {
-      "command": "python",
+      "command": "/path/to/thirdspace-pub/.venv/bin/python",
       "args": ["-m", "ts.mcp_server"],
-      "cwd": "/你的路径/ThirdSpace/thirdspace"
+      "cwd": "/path/to/thirdspace-pub",
+      "env": { "PYTHONPATH": "/path/to/thirdspace-pub/src" }
     }
   }
 }
 ```
 
-### 4. （可选）接入飞书
+**5. （可选）接入飞书**
 
-在飞书开放平台创建自建应用后，将凭证写入 `config.local.yaml`：
-
-```yaml
+```bash
+# 将凭证写入 config.local.yaml
 feishu:
   app_id: "cli_xxxxxxxxxxxxxxxx"
   app_secret: "xxxxxxxxxxxxxxxx"
-```
 
-运行 OAuth 授权脚本获取 user_access_token：
-
-```bash
+# 运行 OAuth 授权
 python scripts/feishu_auth.py
 ```
 
-授权完成后即可通过 MCP 工具读写飞书文档。详见 [飞书接入指南](https://github.com/zzyong24/thirdspace/blob/main/docs/feishu-integration.md)。
+</details>
 
-### 5. 使用
+---
+
+### 使用
 
 ```
 你: 收集 https://mp.weixin.qq.com/s/xxx 这篇文章
